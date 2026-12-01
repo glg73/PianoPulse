@@ -1,0 +1,45 @@
+name: Bug report
+description: Report a reproducible PianoPulse problem
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this form for reproducible problems. Do not report security vulnerabilities here; see SECURITY.md.
+  - type: input
+    id: version
+    attributes:
+      label: PianoPulse version
+      placeholder: "1.0.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: format
+    attributes:
+      label: Format
+      options:
+        - Standalone
+        - Audio Unit
+        - VST3
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Operating system and host
+      placeholder: "macOS 15, Logic Pro 11"
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      placeholder: "1. ...\n2. ...\n3. ..."
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected and actual result
+    validations:
+      required: true
