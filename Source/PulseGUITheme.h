@@ -51,3 +51,4 @@ inline void setManropeResource (Theme& theme, const void* data, size_t size)
     theme.manropeTypeface = juce::Typeface::createSystemTypefaceFor (data, size);
 }
 } // namespace pulseui
+

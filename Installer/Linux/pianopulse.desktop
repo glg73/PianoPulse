@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=PianoPulse
+Comment=Virtual piano instrument
+Exec=@PIANOPULSE_EXECUTABLE@
+Icon=pianopulse
+Terminal=false
+Categories=AudioVideo;Audio;Music;

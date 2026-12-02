@@ -13,7 +13,7 @@
 =====================================================
 
     This file contains the basic framework code for PianoPulse.
-
+ 
 =====================================================
 */
 
@@ -141,8 +141,8 @@ apvts(*this, nullptr, "Parameters", createParameterLayout()) // Inizializzazione
     static juce::Typeface* standaloneTypeface = nullptr;
     if (standaloneTypeface == nullptr)
     {
-        if (auto tf = juce::Typeface::createSystemTypefaceFor(BinaryData::ManropeVariable_ttf,
-                                                              BinaryData::ManropeVariable_ttfSize))
+        if (auto tf = juce::Typeface::createSystemTypefaceFor(BinaryData::Brasley_Medium_otf,
+                                                              BinaryData::Brasley_Medium_otfSize))
         {
             standaloneTypeface = tf.get();
             standaloneTypeface->incReferenceCount(); // Keep alive for process lifetime to avoid shutdown order crashes.
@@ -791,7 +791,7 @@ void PianoPulseAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, j
 
     for (auto i = totalNumInputChannels; i < totalNumOutputChannels; ++i)
         buffer.clear (i, 0, buffer.getNumSamples());
-
+    
     const float wet = apvts.getRawParameterValue("IRW") ? apvts.getRawParameterValue("IRW")->load() : 1.0f;
     if (bodySendBuffer.getNumChannels() > 0)
     {

@@ -1,20 +1,10 @@
 cmake_minimum_required(VERSION 3.22)
 project(PianoPulse VERSION 1.0.0 LANGUAGES C CXX)
 
-option(PIANOPULSE_BUILD_TESTS "Build PianoPulse checks" ON)
-
-if(DEFINED JUCE_ROOT)
-    add_subdirectory("${JUCE_ROOT}" "${CMAKE_CURRENT_BINARY_DIR}/JUCE")
-elseif(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/JUCE/CMakeLists.txt")
-    add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/JUCE" "${CMAKE_CURRENT_BINARY_DIR}/JUCE")
-else()
-    include(FetchContent)
-    FetchContent_Declare(juce
-        GIT_REPOSITORY https://github.com/juce-framework/JUCE.git
-        GIT_TAG 8.0.10
-        GIT_SHALLOW TRUE)
-    FetchContent_MakeAvailable(juce)
+if(NOT DEFINED JUCE_ROOT)
+    set(JUCE_ROOT "/Applications/JUCE_old(2)")
 endif()
+add_subdirectory("${JUCE_ROOT}" "${CMAKE_CURRENT_BINARY_DIR}/JUCE")
 
 juce_add_plugin(PianoPulse
     COMPANY_NAME "GianluigiAntonelli"
@@ -44,6 +34,7 @@ juce_add_binary_data(PianoPulseAssets SOURCES
     "Piano/Head Filter.wav"
     "Grafiche/PianoPulse_logo.png"
     "Grafiche/Manrope-Variable.ttf"
+    "Grafiche/Brasley Medium.otf"
     "Grafiche/buy me a cappuccino.png"
     "Grafiche/buy me a cappuccino 2.png")
 
@@ -57,10 +48,9 @@ target_link_libraries(PianoPulse PRIVATE
     juce::juce_audio_utils
     juce::juce_dsp)
 
-if(PIANOPULSE_BUILD_TESTS)
-    include(CTest)
-    add_executable(PianoPulseChecks EXCLUDE_FROM_ALL tests/PianoPulseChecks.cpp)
-    target_include_directories(PianoPulseChecks PRIVATE Source "${CMAKE_CURRENT_BINARY_DIR}/PianoPulse_artefacts/JuceLibraryCode")
-    target_link_libraries(PianoPulseChecks PRIVATE PianoPulse PianoPulseAssets juce::juce_audio_utils juce::juce_dsp)
-    add_test(NAME PianoPulseChecks COMMAND PianoPulseChecks "${CMAKE_CURRENT_SOURCE_DIR}/tests/seed.wav")
-endif()
+add_executable(PianoPulseChecks EXCLUDE_FROM_ALL tests/PianoPulseChecks.cpp)
+target_include_directories(PianoPulseChecks PRIVATE Source "${CMAKE_CURRENT_BINARY_DIR}/PianoPulse_artefacts/JuceLibraryCode")
+target_link_libraries(PianoPulseChecks PRIVATE PianoPulse PianoPulseAssets juce::juce_audio_utils juce::juce_dsp)
+
+enable_testing()
+add_test(NAME PianoPulseChecks COMMAND PianoPulseChecks "${CMAKE_CURRENT_SOURCE_DIR}/tests/seed.wav")

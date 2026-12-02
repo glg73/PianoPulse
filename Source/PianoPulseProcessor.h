@@ -13,7 +13,7 @@
 =====================================================
 
     This file contains the basic framework code for PianoPulse.
-
+ 
  The structure is composed of the following files:
  PianoPulsePocessor.h
  PianoPulsePocessor.cpp
@@ -23,7 +23,7 @@
  Impulse.cpp
  KarsplusStrong.h
  KarsplusStrong.cpp
-
+ 
 =====================================================
 */
 
@@ -52,7 +52,7 @@ inline const std::map<Names, juce::String>& GetParamNames()
     static std::map<Names, juce::String> names =
     {
     };
-
+    
     return names;
 }
 }
@@ -61,7 +61,7 @@ template<typename T, size_t Size = 30>
 struct Fifo
 {
     size_t getSize() const noexcept { return Size; }
-
+    
     bool push(const T& t)
     {
         auto write = fifo.write(1);
@@ -71,10 +71,10 @@ struct Fifo
             buffer[index] = t;
             return true;
         }
-
+        
         return false;
     }
-
+    
     bool pull(T& t)
     {
         auto read = fifo.read(1);
@@ -83,15 +83,15 @@ struct Fifo
             t = buffer[static_cast<size_t>(read.startIndex1)];
             return true;
         }
-
+        
         return false;
     }
-
+    
     int getNumAvailableForReading() const
     {
         return fifo.getNumReady();
     }
-
+    
     int getAvailableSpace() const
     {
         return fifo.getFreeSpace();
@@ -107,22 +107,22 @@ struct ReleasePool : juce::Timer
     ReleasePool()
     {
         deletionPool.reserve(5000);
-
+        
         startTimer(1 * 1000);
     }
-
+    
     ~ReleasePool() override
     {
         stopTimer();
     }
-
+    
     using Ptr = typename ReferenceCountedType::Ptr;
-
+    
     void add(Ptr ptr)
     {
         if( ptr == nullptr )
             return;
-
+        
         if( juce::MessageManager::getInstance()->isThisTheMessageThread() )
         {
             addIfNotAlreadyThere(ptr);
@@ -139,7 +139,7 @@ struct ReleasePool : juce::Timer
             }
         }
     }
-
+    
     void timerCallback() override
     {
         if( successfullyAdded.compareAndSetBool(false, true))
@@ -151,7 +151,7 @@ struct ReleasePool : juce::Timer
                 ptr = nullptr;
             }
         }
-
+        
         deletionPool.erase(std::remove_if(deletionPool.begin(),
                                           deletionPool.end(),
                                           [](const auto& ptr)
@@ -164,7 +164,7 @@ private:
     Fifo<Ptr, 512> fifo;
     std::vector<Ptr> deletionPool;
     juce::Atomic<bool> successfullyAdded { false };
-
+    
     void addIfNotAlreadyThere(Ptr ptr)
     {
         auto found = std::find_if(deletionPool.begin(),
@@ -173,7 +173,7 @@ private:
                                   {
                                       return elem.get() == ptr.get();
                                   });
-
+        
         if( found == deletionPool.end() )
             deletionPool.push_back(ptr);
     }
@@ -182,7 +182,7 @@ private:
 struct ReferencedTransportSourceData : juce::ReferenceCountedObject
 {
     using Ptr = juce::ReferenceCountedObjectPtr<ReferencedTransportSourceData>;
-
+    
     std::unique_ptr<AudioFormatReaderSource> currentAudioFileSource;
     juce::URL currentAudioFile;
     double audioFileSourceSampleRate { 0 };
@@ -203,12 +203,12 @@ struct AudioFormatReaderSourceCreator : juce::Thread
     {
         startThread();
     }
-
+    
     ~AudioFormatReaderSourceCreator()
     {
         stopThread(500);
     }
-
+    
     void run() override
     {
         //create a referenced transport source if there is a new URL to load
@@ -224,7 +224,7 @@ struct AudioFormatReaderSourceCreator : juce::Thread
                         auto audioURL = request.url;
                         //create a new referenced transport source for this
                         std::unique_ptr<AudioFormatReader> reader;
-
+                        
                         if (audioURL.isLocalFile())
                         {
                             reader.reset(formatManager.createReaderFor (audioURL.getLocalFile()));
@@ -234,33 +234,33 @@ struct AudioFormatReaderSourceCreator : juce::Thread
                             auto options = URL::InputStreamOptions(URL::ParameterHandling::inAddress);
                             reader.reset(formatManager.createReaderFor (audioURL.createInputStream(options)));
                         }
-
+                        
                         if (reader != nullptr)
                         {
                             using RTS = ReferencedTransportSourceData;
                             RTS::Ptr rts = new ReferencedTransportSourceData();
-
+                            
                             rts->audioFileSourceSampleRate = reader->sampleRate;
-
+                            
                             rts->currentAudioFileSource.reset (new AudioFormatReaderSource (reader.release(), true));
                             rts->currentAudioFile = audioURL;
                             rts->generation = request.generation;
-
+                            
                             //add it to the release pool
                             releasePool.add(rts);
                             //add it to the transportSourceFifo
                             if (request.generation == generation.load())
                                 transportSourceFifo.push(rts);
                         }
-
+                        
                     }
                 }
             }
-
+            
             wait( 5 );
         }
     }
-
+    
     bool requestTransportForURL(juce::URL url)
     {
         const auto next = generation.fetch_add(1) + 1;
@@ -269,7 +269,7 @@ struct AudioFormatReaderSourceCreator : juce::Thread
             urlNeedsProcessingFlag.set(true);
             return true;
         }
-
+        
         return false;
     }
     void cancelPending() noexcept { generation.fetch_add(1); }
@@ -293,7 +293,7 @@ public:
     //=====================================================
     PianoPulseAudioProcessor();
     ~PianoPulseAudioProcessor() override;
-
+    
     void loadAudioFile(const juce::File& file);
     bool isFileLoaded() const;
 
@@ -336,18 +336,18 @@ public:
     juce::Atomic<bool> transportIsPlaying { false };
     juce::Atomic<bool> startRequested { false };
     juce::Atomic<bool> stopRequested { false };
-
+    
     TimeSliceThread directoryScannerBackgroundThread  { "  preview" };
-
+    
     Fifo<ReferencedTransportSourceData::Ptr> fifo;
     ReleasePool<ReferencedTransportSourceData> pool;
-
+    
     AudioTransportSource transportSource;
     AudioFormatManager formatManager;
     AudioFormatReaderSourceCreator transportSourceCreator {fifo, pool, directoryScannerBackgroundThread, formatManager};
-
+    
     ReferencedTransportSourceData::Ptr activeSource;
-
+    
     template<typename SourceType>
     static void refreshCurrentFileInAPVTS(APVTS& apvts, SourceType& currentAudioFile)
     {
@@ -361,7 +361,7 @@ public:
     std::atomic<bool> clearVoicesRequested { false };
     juce::File getLoadedAudioFile() const { return impulse.isLoaded() ? impulse.getFile() : juce::File(); }
     void clearLoadedAudio();
-
+    
     // Persistenza stato
     void saveStateToDisk();
     void loadStateFromDisk();

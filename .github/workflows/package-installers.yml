@@ -1,0 +1,76 @@
+name: Package PianoPulse installers
+
+on:
+  push:
+    branches: [codex/pianopulse-installers]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential pkg-config libasound2-dev libcurl4-openssl-dev libfontconfig1-dev libfreetype6-dev libgtk-3-dev libwebkit2gtk-4.1-dev
+      - name: Fetch JUCE 8.0.10
+        run: git clone --depth 1 --branch 8.0.10 https://github.com/juce-framework/JUCE.git "$RUNNER_TEMP/JUCE"
+      - name: Build
+        run: |
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DJUCE_ROOT="$RUNNER_TEMP/JUCE"
+          cmake --build build --config Release --parallel 4
+      - name: Package
+        run: |
+          PIANOPULSE_LINUX_APP="$PWD/build/PianoPulse_artefacts/Release/Standalone/PianoPulse" \
+          PIANOPULSE_LINUX_VST3="$PWD/build/PianoPulse_artefacts/Release/VST3/PianoPulse.vst3" \
+          BuildScripts/package_linux.sh
+          tar -tzf Releases/PianoPulse-1.0.0-linux-x86_64.tar.gz | grep -F 'PianoPulse.vst3/Contents/'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PianoPulse-1.0.0-linux-x86_64
+          path: Releases/PianoPulse-1.0.0-linux-x86_64.tar.gz
+          if-no-files-found: error
+          compression-level: 0
+
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch JUCE 8.0.10
+        shell: pwsh
+        run: git clone --depth 1 --branch 8.0.10 https://github.com/juce-framework/JUCE.git "$env:RUNNER_TEMP/JUCE"
+      - name: Build
+        shell: pwsh
+        run: |
+          cmake -S . -B build -G "Visual Studio 17 2022" -A x64 -DJUCE_ROOT="$env:RUNNER_TEMP/JUCE"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cmake --build build --config Release --parallel 4
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Stage for Inno Setup
+        shell: pwsh
+        run: |
+          $out = 'Builds/VisualStudio2022/x64/Release'
+          New-Item -ItemType Directory -Force "$out/Standalone Plugin", "$out/VST3" | Out-Null
+          Copy-Item 'build/PianoPulse_artefacts/Release/Standalone/PianoPulse.exe' "$out/Standalone Plugin/PianoPulse.exe"
+          Copy-Item 'build/PianoPulse_artefacts/Release/VST3/PianoPulse.vst3' "$out/VST3/PianoPulse.vst3" -Recurse
+      - name: Install Inno Setup
+        shell: pwsh
+        run: choco install innosetup --no-progress --yes
+      - name: Package
+        shell: pwsh
+        run: |
+          & 'C:\Program Files (x86)\Inno Setup 6\ISCC.exe' 'Installer\Windows\PianoPulse.iss'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if (-not (Test-Path 'Releases/PianoPulse-1.0.0-Windows-Setup.exe')) { throw 'Installer is missing' }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PianoPulse-1.0.0-Windows-Setup
+          path: Releases/PianoPulse-1.0.0-Windows-Setup.exe
+          if-no-files-found: error
+          compression-level: 0

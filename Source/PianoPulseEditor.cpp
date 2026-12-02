@@ -209,18 +209,18 @@ zoomSlider (slider),
 thumbnail (1024, formatManager, thumbnailCache)
 {
     thumbnail.addChangeListener (this);
-
+    
     addAndMakeVisible (scrollbar);
     scrollbar.setRangeLimits (visibleRange);
     scrollbar.setAutoHide (false);
-
+    
     // Imposta i colori della scrollbar
     // Imposta i colori della scrollbar
     scrollbar.setColour(ScrollBar::thumbColourId, juce::Colour(COLOR1)); // Colore del cursore
     scrollbar.setColour(ScrollBar::backgroundColourId, juce::Colour(COLOR1)); // Colore di sfondo
-
+    
     scrollbar.addListener (this);
-
+    
     // Non usiamo più la linea bianca: sostituita da una banda sfumata
 }
 
@@ -237,7 +237,7 @@ PianoPulseAudioProcessorEditor::Metrics PianoPulseAudioProcessorEditor::m() cons
 #endif
     return t;
 }
-
+ 
 DemoThumbnailComp::~DemoThumbnailComp()
 {
     scrollbar.removeListener (this);
@@ -247,7 +247,7 @@ DemoThumbnailComp::~DemoThumbnailComp()
 void DemoThumbnailComp::setURL (const URL& url)
 {
     InputSource* inputSource = nullptr;
-
+    
 #if ! JUCE_IOS
     if (url.isLocalFile())
     {
@@ -259,17 +259,17 @@ void DemoThumbnailComp::setURL (const URL& url)
         if (inputSource == nullptr)
             inputSource = new URLInputSource (url);
     }
-
+    
     if (inputSource != nullptr)
     {
         thumbnail.setSource (inputSource);
         currentURL = url;
         cursorSec = 0.0;
-
+        
         Range<double> newRange (0.0, thumbnail.getTotalLength());
         scrollbar.setRangeLimits (newRange);
         setRange (newRange);
-
+        
         startTimerHz (40);
     }
 }
@@ -306,16 +306,16 @@ void DemoThumbnailComp::paint (Graphics& g)
 {
     g.fillAll(juce::Colour::fromRGB((COLOR2 >> 16) & 0xFF, (COLOR2 >> 8) & 0xFF, COLOR2 & 0xFF));
     g.setColour(juce::Colour::fromRGB((COLOR1 >> 16) & 0xFF, (COLOR1 >> 8) & 0xFF, COLOR1 & 0xFF));
-
+    
     if (thumbnail.getTotalLength() > 0.0)
     {
         auto thumbArea = getLocalBounds();
-
+        
         thumbArea.removeFromBottom (scrollbar.getHeight() + 4);
         // Disegna la forma d'onda
         thumbnail.drawChannels (g, thumbArea.reduced (0),
                                 visibleRange.getStart(), visibleRange.getEnd(), 1.0f);
-
+        
         // Disegna la banda sfumata che abbraccia (da sinistra verso destra) i campioni interessati
         const double totalLen = thumbnail.getTotalLength();
         const double posSec   = cursorSec;
@@ -327,7 +327,7 @@ void DemoThumbnailComp::paint (Graphics& g)
             const float x1 = timeToX((float) endT);
             const float w  = juce::jmax(1.0f, x1 - x0);
             const auto bandArea = juce::Rectangle<float>(x0, (float) thumbArea.getY(), w, (float) thumbArea.getHeight());
-
+            
             juce::Colour left  = juce::Colour(COLOR1).withAlpha(0.30f);
             juce::Colour right = juce::Colour(COLOR1).withAlpha(0.0f);
             juce::ColourGradient grad(left, bandArea.getX(), bandArea.getCentreY(),
@@ -410,13 +410,13 @@ void DemoThumbnailComp::mouseWheelMove (const MouseEvent&, const MouseWheelDetai
     {
         auto newStart = visibleRange.getStart() - wheel.deltaX * (visibleRange.getLength()) / 10.0;
         newStart = jlimit (0.0, jmax (0.0, thumbnail.getTotalLength() - (visibleRange.getLength())), newStart);
-
+        
         if (canMoveTransport())
             setRange ({ newStart, newStart + visibleRange.getLength() });
-
+        
         if (wheel.deltaY != 0.0f)
             zoomSlider.setValue (zoomSlider.getValue() - wheel.deltaY);
-
+        
         repaint();
     }
 }
@@ -425,7 +425,7 @@ float DemoThumbnailComp::timeToX (const double time) const
 {
     if (visibleRange.getLength() <= 0)
         return 0;
-
+    
     return (float) getWidth() * (float) ((time - visibleRange.getStart()) / visibleRange.getLength());
 }
 
@@ -495,7 +495,7 @@ audioProcessor (p)
 {
     setLookAndFeel(&squareLookAndFeel);
     PianoPulsePresetManager::ensurePresetsDirectory();
-
+    
     // Initialize knobs (first row)
     knobLP = std::make_unique<TransparentKnob>();
     knobHP = std::make_unique<TransparentKnob>();
@@ -515,7 +515,7 @@ audioProcessor (p)
         knob->setRange(0.0, 1.0);
         knob->onValueChange = [this]() { repaint(); };
     }
-
+    
     // label valore knob (create before adding listeners/attachments)
     labelLP = std::make_unique<juce::Label>("LabelLP", juce::String(knobLP->getValue(), 2));
     labelHP = std::make_unique<juce::Label>("LabelHP", juce::String(knobHP->getValue(), 2));
@@ -565,7 +565,7 @@ audioProcessor (p)
             }
         };
     }
-
+    
     // Collega i knob ai parametri APVTS (LP, HP, D, P, V) dopo che i label esistono
     attLP = std::make_unique<juce::AudioProcessorValueTreeState::SliderAttachment>(audioProcessor.apvts, "LP", *knobLP);
     attHP = std::make_unique<juce::AudioProcessorValueTreeState::SliderAttachment>(audioProcessor.apvts, "HP", *knobHP);
@@ -592,7 +592,7 @@ audioProcessor (p)
     zoomLabel.setEditable (false, false, false);
     zoomLabel.setColour (Label::textColourId, theme.secondary);
     zoomLabel.setColour (Label::backgroundColourId, theme.primary);
-
+    
     addAndMakeVisible (zoomSlider);
     zoomSlider.setRange (0, 1, 0);
     zoomSlider.onValueChange = [this] { thumbnail->setZoomFactor (zoomSlider.getValue()); };
@@ -675,7 +675,7 @@ audioProcessor (p)
     pulseui::configureButton(pageButton, theme);
     pageButton.onClick = [this] { setPage(! showingPianoPage); };
     addAndMakeVisible(pageButton);
-
+    
     addAndMakeVisible (explanation);
     explanation.setFont(juce::FontOptions("Default", baseUiPt, juce::Font::plain));
     explanation.setJustificationType (Justification::centred);
@@ -690,7 +690,7 @@ audioProcessor (p)
     donationTarget.onClick = [this] { juce::URL(theme.donationUrl).launchInDefaultBrowser(); };
     websiteTarget.onClick = [this] { juce::URL(theme.websiteUrl).launchInDefaultBrowser(); };
 
-
+    
     thumbnail.reset (new DemoThumbnailComp (audioProcessor.formatManager,
                                             zoomSlider,
                                             audioProcessor.transportSource));
@@ -712,10 +712,10 @@ audioProcessor (p)
      Cause:
         the activeSource->transportSource is created on a background thread now
         it is not a member variable that continually exists
-
+     
      */
 //    audioProcessor.transportSource.addChangeListener(this);
-
+    
     // Inizializza le label con unità reali (Hz, dB, unitàless per D)
     labelLP->setText(juce::String((int) knobLP->getValue()) + " Hz", juce::dontSendNotification);
     labelHP->setText(juce::String((int) knobHP->getValue()) + " Hz", juce::dontSendNotification);
@@ -733,7 +733,7 @@ audioProcessor (p)
         else
             labelMS->setText(juce::String((int) std::round(v)) + String(" %"), juce::dontSendNotification);
     }
-
+    
     // finestra ridimensionabile con rapporto fisso 810:670
     setResizable(true, true);
     if (auto* c = getConstrainer())
@@ -1286,7 +1286,7 @@ void PianoPulseAudioProcessorEditor::timerCallback()
         audioProcessor.transportSource.stop();
         audioProcessor.transportIsPlaying.set(false);
     }
-
+    
     // auto isPlaying = audioProcessor.transportSource.isPlaying();
 }
 

@@ -18,12 +18,14 @@
                 file="Piano/Parlor Grand.wav"/>
           <FILE id="aKHsWb" name="Head Filter.wav" compile="0" resource="1" file="Piano/Head Filter.wav"/>
         </GROUP>
-        <FILE id="jZvAHv" name="PianoPulse_Icon.png" compile="0" resource="1"
-              file="Grafiche/PianoPulse_Icon.png"/>
+        <FILE id="jZvAHv" name="PianoPulse_icon.png" compile="0" resource="1"
+              file="Grafiche/PianoPulse_icon.png"/>
         <FILE id="s8ZNnm" name="PianoPulse_logo.png" compile="0" resource="1"
               file="Grafiche/PianoPulse_logo.png"/>
         <FILE id="mnrp01" name="Manrope-Variable.ttf" compile="0" resource="1"
               file="Grafiche/Manrope-Variable.ttf"/>
+        <FILE id="BrsMd1" name="Brasley Medium.otf" compile="0" resource="1"
+              file="Grafiche/Brasley Medium.otf"/>
         <FILE id="bmac2A" name="buy me a cappuccino 2.png" compile="0" resource="1"
               file="Grafiche/buy me a cappuccino 2.png"/>
         <FILE id="bmac1A" name="buy me a cappuccino.png" compile="0" resource="1"
@@ -37,11 +39,14 @@
             file="Source/PianoPulseProcessor.cpp"/>
       <FILE id="HtkVL5" name="PianoPulseEditor.h" compile="0" resource="0"
             file="Source/PianoPulseEditor.h"/>
-      <FILE id="PuLay1" name="PulseUILayout.h" compile="0" resource="0" file="Source/PulseUILayout.h"/>
-      <FILE id="PuThe1" name="PulseGUITheme.h" compile="0" resource="0" file="Source/PulseGUITheme.h"/>
+      <FILE id="PuLay1" name="PulseUILayout.h" compile="0" resource="0"
+            file="Source/PulseUILayout.h"/>
+      <FILE id="PuThe1" name="PulseGUITheme.h" compile="0" resource="0"
+            file="Source/PulseGUITheme.h"/>
       <FILE id="PuCtl1" name="PulseControlSpec.h" compile="0" resource="0"
             file="Source/PulseControlSpec.h"/>
-      <FILE id="PuSty1" name="PulseGUIStyle.h" compile="0" resource="0" file="Source/PulseGUIStyle.h"/>
+      <FILE id="PuSty1" name="PulseGUIStyle.h" compile="0" resource="0"
+            file="Source/PulseGUIStyle.h"/>
       <FILE id="AO3Kp0" name="PianoPulseEditor.cpp" compile="1" resource="0"
             file="Source/PianoPulseEditor.cpp"/>
       <FILE id="HxaMcv" name="Impulse.h" compile="0" resource="0" file="Source/Impulse.h"/>
@@ -63,44 +68,50 @@
     <XCODE_MAC targetFolder="Builds/MacOSX" smallIcon="jZvAHv" bigIcon="jZvAHv"
                extraLinkerFlags="-lcurl">
       <CONFIGURATIONS>
-        <CONFIGURATION isDebug="1" name="Debug" targetName="PianoPulse"/>
-        <CONFIGURATION isDebug="0" name="Release" targetName="PianoPulse"/>
+        <CONFIGURATION isDebug="1" name="Debug" targetName="PianoPulse" prebuildCommand="sh &quot;${PROJECT_DIR}/../../BuildScripts/check_modules.sh&quot;"
+                       headerPath="/Applications/JUCE/modules/juce_audio_processors_headless/format_types/VST3_SDK"/>
+        <CONFIGURATION isDebug="0" name="Release" targetName="PianoPulse" postBuildCommand="/bin/mkdir -p &quot;${PROJECT_DIR}/Builds/Release_1.0.0/macOS/${CONFIGURATION}&quot;&#10;DEST=&quot;${PROJECT_DIR}/Builds/Release_1.0.0/macOS/${CONFIGURATION}&quot;&#10;for f in &quot;${CONFIGURATION_BUILD_DIR}&quot;/*.vst3 &quot;${CONFIGURATION_BUILD_DIR}&quot;/*.app; do if [ -e &quot;$f&quot; ]; then /usr/bin/ditto &quot;$f&quot; &quot;$DEST/$(basename &quot;$f&quot;)&quot;; fi; done"
+                       prebuildCommand="sh &quot;${PROJECT_DIR}/../../BuildScripts/check_modules.sh&quot;"
+                       headerPath="/Applications/JUCE/modules/juce_audio_processors_headless/format_types/VST3_SDK"/>
       </CONFIGURATIONS>
       <MODULEPATHS>
-        <MODULEPATH id="juce_audio_basics" path="JUCE/modules" useGlobalPath="0"/>
-        <MODULEPATH id="juce_audio_devices" path="JUCE/modules" useGlobalPath="0"/>
-        <MODULEPATH id="juce_audio_formats" path="JUCE/modules" useGlobalPath="0"/>
-        <MODULEPATH id="juce_audio_plugin_client" path="JUCE/modules" useGlobalPath="0"/>
-        <MODULEPATH id="juce_audio_processors" path="JUCE/modules" useGlobalPath="0"/>
-        <MODULEPATH id="juce_audio_utils" path="JUCE/modules" useGlobalPath="0"/>
-        <MODULEPATH id="juce_core" path="JUCE/modules" useGlobalPath="0"/>
-        <MODULEPATH id="juce_data_structures" path="JUCE/modules" useGlobalPath="0"/>
-        <MODULEPATH id="juce_dsp" path="JUCE/modules" useGlobalPath="0"/>
-        <MODULEPATH id="juce_events" path="JUCE/modules" useGlobalPath="0"/>
-        <MODULEPATH id="juce_graphics" path="JUCE/modules" useGlobalPath="0"/>
-        <MODULEPATH id="juce_gui_basics" path="JUCE/modules" useGlobalPath="0"/>
-        <MODULEPATH id="juce_gui_extra" path="JUCE/modules" useGlobalPath="0"/>
+        <MODULEPATH id="juce_audio_basics" path="/Applications/JUCE/modules" useGlobalPath="0"/>
+        <MODULEPATH id="juce_audio_devices" path="/Applications/JUCE/modules" useGlobalPath="0"/>
+        <MODULEPATH id="juce_audio_formats" path="/Applications/JUCE/modules" useGlobalPath="0"/>
+        <MODULEPATH id="juce_audio_plugin_client" path="/Applications/JUCE/modules" useGlobalPath="0"/>
+        <MODULEPATH id="juce_audio_processors" path="/Applications/JUCE/modules" useGlobalPath="0"/>
+        <MODULEPATH id="juce_audio_utils" path="/Applications/JUCE/modules" useGlobalPath="0"/>
+        <MODULEPATH id="juce_core" path="/Applications/JUCE/modules" useGlobalPath="0"/>
+        <MODULEPATH id="juce_data_structures" path="/Applications/JUCE/modules" useGlobalPath="0"/>
+        <MODULEPATH id="juce_dsp" path="/Applications/JUCE/modules" useGlobalPath="0"/>
+        <MODULEPATH id="juce_events" path="/Applications/JUCE/modules" useGlobalPath="0"/>
+        <MODULEPATH id="juce_graphics" path="/Applications/JUCE/modules" useGlobalPath="0"/>
+        <MODULEPATH id="juce_gui_basics" path="/Applications/JUCE/modules" useGlobalPath="0"/>
+        <MODULEPATH id="juce_gui_extra" path="/Applications/JUCE/modules" useGlobalPath="0"/>
       </MODULEPATHS>
     </XCODE_MAC>
     <VS2022 targetFolder="Builds/VisualStudio2022">
       <CONFIGURATIONS>
-        <CONFIGURATION isDebug="1" name="Debug" enablePluginBinaryCopyStep="1" targetName="PianoPulse"/>
-        <CONFIGURATION isDebug="0" name="Release" enablePluginBinaryCopyStep="1" targetName="PianoPulse"/>
+        <CONFIGURATION isDebug="1" name="Debug" enablePluginBinaryCopyStep="1" targetName="PianoPulse"
+                       prebuildCommand="call &quot;$(ProjectDir)..\..\BuildScripts\check_modules.bat&quot;"/>
+        <CONFIGURATION isDebug="0" name="Release" enablePluginBinaryCopyStep="1" targetName="PianoPulse"
+                       postBuildCommand="if not exist &quot;$(ProjectDir)Builds\Release_1.0.0\Windows\$(Configuration)&quot; mkdir &quot;$(ProjectDir)Builds\Release_1.0.0\Windows\$(Configuration)&quot; &amp;&amp; xcopy /E /I /Y &quot;$(TargetDir)*.vst3&quot; &quot;$(ProjectDir)Builds\Release_1.0.0\Windows\$(Configuration)\&quot; &gt;nul 2&gt;&amp;1 &amp;&amp; xcopy /Y &quot;$(TargetDir)*.exe&quot; &quot;$(ProjectDir)Builds\Release_1.0.0\Windows\$(Configuration)\&quot; &gt;nul 2&gt;&amp;1"
+                       prebuildCommand="call &quot;$(ProjectDir)..\..\BuildScripts\check_modules.bat&quot;"/>
       </CONFIGURATIONS>
       <MODULEPATHS>
-        <MODULEPATH id="juce_gui_extra" path="JUCE/modules" useGlobalPath="0"/>
-        <MODULEPATH id="juce_gui_basics" path="JUCE/modules" useGlobalPath="0"/>
-        <MODULEPATH id="juce_graphics" path="JUCE/modules" useGlobalPath="0"/>
-        <MODULEPATH id="juce_events" path="JUCE/modules" useGlobalPath="0"/>
-        <MODULEPATH id="juce_dsp" path="JUCE/modules" useGlobalPath="0"/>
-        <MODULEPATH id="juce_data_structures" path="JUCE/modules" useGlobalPath="0"/>
-        <MODULEPATH id="juce_core" path="JUCE/modules" useGlobalPath="0"/>
-        <MODULEPATH id="juce_audio_utils" path="JUCE/modules" useGlobalPath="0"/>
-        <MODULEPATH id="juce_audio_processors" path="JUCE/modules" useGlobalPath="0"/>
-        <MODULEPATH id="juce_audio_plugin_client" path="JUCE/modules" useGlobalPath="0"/>
-        <MODULEPATH id="juce_audio_formats" path="JUCE/modules" useGlobalPath="0"/>
-        <MODULEPATH id="juce_audio_devices" path="JUCE/modules" useGlobalPath="0"/>
-        <MODULEPATH id="juce_audio_basics" path="JUCE/modules" useGlobalPath="0"/>
+        <MODULEPATH id="juce_gui_extra" path="ModulesLocal" useGlobalPath="0"/>
+        <MODULEPATH id="juce_gui_basics" path="ModulesLocal" useGlobalPath="0"/>
+        <MODULEPATH id="juce_graphics" path="ModulesLocal" useGlobalPath="0"/>
+        <MODULEPATH id="juce_events" path="ModulesLocal" useGlobalPath="0"/>
+        <MODULEPATH id="juce_dsp" path="ModulesLocal" useGlobalPath="0"/>
+        <MODULEPATH id="juce_data_structures" path="ModulesLocal" useGlobalPath="0"/>
+        <MODULEPATH id="juce_core" path="ModulesLocal" useGlobalPath="0"/>
+        <MODULEPATH id="juce_audio_utils" path="ModulesLocal" useGlobalPath="0"/>
+        <MODULEPATH id="juce_audio_processors" path="ModulesLocal" useGlobalPath="0"/>
+        <MODULEPATH id="juce_audio_plugin_client" path="ModulesLocal" useGlobalPath="0"/>
+        <MODULEPATH id="juce_audio_formats" path="ModulesLocal" useGlobalPath="0"/>
+        <MODULEPATH id="juce_audio_devices" path="ModulesLocal" useGlobalPath="0"/>
+        <MODULEPATH id="juce_audio_basics" path="ModulesLocal" useGlobalPath="0"/>
       </MODULEPATHS>
     </VS2022>
     <LINUX_MAKE targetFolder="Builds/LinuxMakefile" extraLinkerFlags="-lcurl">
@@ -109,19 +120,19 @@
         <CONFIGURATION isDebug="0" name="Release" targetName="PianoPulse"/>
       </CONFIGURATIONS>
       <MODULEPATHS>
-        <MODULEPATH id="juce_gui_extra" path="JUCE/modules" useGlobalPath="0"/>
-        <MODULEPATH id="juce_gui_basics" path="JUCE/modules" useGlobalPath="0"/>
-        <MODULEPATH id="juce_graphics" path="JUCE/modules" useGlobalPath="0"/>
-        <MODULEPATH id="juce_events" path="JUCE/modules" useGlobalPath="0"/>
-        <MODULEPATH id="juce_dsp" path="JUCE/modules" useGlobalPath="0"/>
-        <MODULEPATH id="juce_data_structures" path="JUCE/modules" useGlobalPath="0"/>
-        <MODULEPATH id="juce_core" path="JUCE/modules" useGlobalPath="0"/>
-        <MODULEPATH id="juce_audio_utils" path="JUCE/modules" useGlobalPath="0"/>
-        <MODULEPATH id="juce_audio_processors" path="JUCE/modules" useGlobalPath="0"/>
-        <MODULEPATH id="juce_audio_plugin_client" path="JUCE/modules" useGlobalPath="0"/>
-        <MODULEPATH id="juce_audio_formats" path="JUCE/modules" useGlobalPath="0"/>
-        <MODULEPATH id="juce_audio_devices" path="JUCE/modules" useGlobalPath="0"/>
-        <MODULEPATH id="juce_audio_basics" path="JUCE/modules" useGlobalPath="0"/>
+        <MODULEPATH id="juce_gui_extra" path="ModulesLocal" useGlobalPath="0"/>
+        <MODULEPATH id="juce_gui_basics" path="ModulesLocal" useGlobalPath="0"/>
+        <MODULEPATH id="juce_graphics" path="ModulesLocal" useGlobalPath="0"/>
+        <MODULEPATH id="juce_events" path="ModulesLocal" useGlobalPath="0"/>
+        <MODULEPATH id="juce_dsp" path="ModulesLocal" useGlobalPath="0"/>
+        <MODULEPATH id="juce_data_structures" path="ModulesLocal" useGlobalPath="0"/>
+        <MODULEPATH id="juce_core" path="ModulesLocal" useGlobalPath="0"/>
+        <MODULEPATH id="juce_audio_utils" path="ModulesLocal" useGlobalPath="0"/>
+        <MODULEPATH id="juce_audio_processors" path="ModulesLocal" useGlobalPath="0"/>
+        <MODULEPATH id="juce_audio_plugin_client" path="ModulesLocal" useGlobalPath="0"/>
+        <MODULEPATH id="juce_audio_formats" path="ModulesLocal" useGlobalPath="0"/>
+        <MODULEPATH id="juce_audio_devices" path="ModulesLocal" useGlobalPath="0"/>
+        <MODULEPATH id="juce_audio_basics" path="ModulesLocal" useGlobalPath="0"/>
       </MODULEPATHS>
     </LINUX_MAKE>
   </EXPORTFORMATS>

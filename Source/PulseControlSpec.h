@@ -48,3 +48,4 @@ struct ButtonSpec final
     bool togglesState = false;
 };
 } // namespace pulseui
+

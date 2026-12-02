@@ -11,9 +11,9 @@
 
 /*
 =====================================================
-
+ 
  This file contains the basic framework code for PianoPulse.
-
+ 
 =====================================================
  */
 
@@ -31,7 +31,7 @@ inline Colour getUIColourIfAvailable (LookAndFeel_V4::ColourScheme::UIColour uiC
 {
     if (auto* v4 = dynamic_cast<LookAndFeel_V4*> (&LookAndFeel::getDefaultLookAndFeel()))
         return v4->getCurrentColourScheme().getUIColour (uiColour);
-
+    
     return fallback;
 }
 
@@ -42,7 +42,7 @@ public:
     TransparentKnob()
     {
         setSliderStyle(juce::Slider::Rotary);
-
+        
         // Imposta i colori su trasparente per rimuovere il punto di riferimento
         setColour(juce::Slider::rotarySliderOutlineColourId, juce::Colour(0x00000000));
         setColour(juce::Slider::rotarySliderFillColourId, juce::Colour(0x00000000));
@@ -68,44 +68,44 @@ public:
     DemoThumbnailComp (AudioFormatManager& formatManager,
                        Slider& slider,
                        AudioTransportSource& source);
-
+    
     ~DemoThumbnailComp() override;
-
+    
     void clearThumbnail();
     void setCursorPosition (double seconds);
-
+    
     void setURL (const URL& url);
     const URL& getCurrentURL() const noexcept { return currentURL; }
-
+    
     URL getLastDroppedFile() const noexcept;
-
+    
     void setZoomFactor (double amount);
-
+    
     void setRange (Range<double> newRange);
-
+    
     void setFollowsTransport (bool shouldFollow);
-
+    
     // Durata della finestra selezionata (visual) in secondi
     void setWindowDurationSec (double seconds);
 
     std::function<void(double /*secondsPos*/, double /*totalLength*/)> onCursorChanged;
-
+    
     void paint (Graphics& g) override;
-
+    
     void resized() override;
-
+    
     void changeListenerCallback (ChangeBroadcaster*) override;
-
+    
     bool isInterestedInFileDrag (const StringArray& /*files*/) override;
-
+    
     void filesDropped (const StringArray& files, int /*x*/, int /*y*/) override;
-
+    
     void mouseDown (const MouseEvent& e) override;
-
+    
     void mouseDrag (const MouseEvent& e) override;
-
+    
     void mouseUp (const MouseEvent&) override;
-
+    
     void mouseWheelMove (const MouseEvent&, const MouseWheelDetails& wheel) override;
 
     // Durata totale del file mostrato (s)
@@ -114,35 +114,35 @@ public:
 
 private:
     std::unique_ptr<juce::Slider> knobLP, knobHP, knobD, knobP, knobV;
-
+    
     AudioTransportSource& transportSource;
     Slider& zoomSlider;
     ScrollBar scrollbar  { false };
-
+    
     AudioThumbnailCache thumbnailCache  { 5 };
     AudioThumbnail thumbnail;
     Range<double> visibleRange;
     bool isFollowingTransport = false;
     URL lastFileDropped;
     URL currentURL;
-
-
+    
+    
     float timeToX (const double time) const;
-
+    
     double xToTime (const float x) const;
-
+    
     bool canMoveTransport() const noexcept;
-
+    
     void scrollBarMoved (ScrollBar* scrollBarThatHasMoved, double newRangeStart) override;
-
+    
     void timerCallback() override;
-
+    
     void updateCursorPosition();
-
+    
     // Lunghezza della banda che evidenzia i campioni interessati (in secondi)
     double windowDurationSec { 0.008 }; // default ~8ms
     double cursorSec { 0.0 };
-
+    
 };
 
 // Slider con area di interazione ridotta in altezza per evitare interferenze coi knob
@@ -244,7 +244,7 @@ class PianoPulseAudioProcessorEditor : public juce::AudioProcessorEditor,
 public:
     PianoPulseAudioProcessorEditor(PianoPulseAudioProcessor& p);
     ~PianoPulseAudioProcessorEditor() override;
-
+    
     void filesDropped(const juce::StringArray& files, int x, int y) override;
     void debugLoadedFile(const juce::File& file);
     void paint(Graphics& g) override;
@@ -270,7 +270,7 @@ private:
     void updateUIScaleFromSize();
 
     // removed unused labels/buttons
-
+    
 
     // removed custom LookAndFeel
     std::unique_ptr<juce::Label> labelLP, labelHP, labelD, labelP, labelV;
@@ -284,26 +284,26 @@ private:
     // Attachments APVTS
     std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> attLP, attHP, attD, attP, attV;
     std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> attIR, attIS, attMS;
-
+    
     pulseui::Theme theme;
     pulseui::Fonts fonts;
     pulseui::SquareLookAndFeel squareLookAndFeel;
 
     PianoPulseAudioProcessor& audioProcessor;
-
+    
     // removed directory list
     Label explanation { {}, "Drag an audio impulse and create your new piano sound!" };
-
+    
     // no knob images needed
 
     // removed unused angle and center helpers
-
+    
     /*
      find the code that configures this
      */
 //    AudioTransportSource& transportSource;
 //    std::unique_ptr<AudioFormatReaderSource> currentAudioFileSource;
-
+    
     std::unique_ptr<DemoThumbnailComp> thumbnail;
     Label zoomLabel                     { {}, "zoom:" };
     NarrowHitSlider zoomSlider          { Slider::LinearHorizontal, Slider::NoTextBox };
@@ -323,23 +323,23 @@ private:
     juce::ComboBox irTypeBox;
     std::unique_ptr<juce::AudioProcessorValueTreeState::ComboBoxAttachment> attIRSel;
     bool showingPianoPage { true };
-
+    
     ReferencedTransportSourceData::Ptr activeSource;
     bool resetCursorOnNextSource { false };
     void loadDroppedFile (const juce::File& file);
-
+    
     //=====================================================
     void startOrStop();
-
+    
     void updateFollowTransportState();
-
-
+    
+    
     void selectionChanged() override;
-
+    
     void fileClicked (const File&, const MouseEvent&) override;
     void fileDoubleClicked (const File&) override;
     void browserRootChanged (const File&) override;
-
+    
     void changeListenerCallback (ChangeBroadcaster* source) override;
     float smokeAlpha { 0.0f }; // current smoke image opacity 0..1
     const float smokeReleaseMs { 500.0f }; // 500 ms fade to -60 dB after last MIDI note-off
@@ -352,7 +352,7 @@ private:
     void refreshPresetList();
     void loadSelectedPreset();
     void saveCurrentPreset();
-
+    
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (PianoPulseAudioProcessorEditor)
-
+    
 };
