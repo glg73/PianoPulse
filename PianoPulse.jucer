@@ -37,14 +37,11 @@
             file="Source/PianoPulseProcessor.cpp"/>
       <FILE id="HtkVL5" name="PianoPulseEditor.h" compile="0" resource="0"
             file="Source/PianoPulseEditor.h"/>
-      <FILE id="PuLay1" name="PulseUILayout.h" compile="0" resource="0"
-            file="Source/PulseUILayout.h"/>
-      <FILE id="PuThe1" name="PulseGUITheme.h" compile="0" resource="0"
-            file="Source/PulseGUITheme.h"/>
+      <FILE id="PuLay1" name="PulseUILayout.h" compile="0" resource="0" file="Source/PulseUILayout.h"/>
+      <FILE id="PuThe1" name="PulseGUITheme.h" compile="0" resource="0" file="Source/PulseGUITheme.h"/>
       <FILE id="PuCtl1" name="PulseControlSpec.h" compile="0" resource="0"
             file="Source/PulseControlSpec.h"/>
-      <FILE id="PuSty1" name="PulseGUIStyle.h" compile="0" resource="0"
-            file="Source/PulseGUIStyle.h"/>
+      <FILE id="PuSty1" name="PulseGUIStyle.h" compile="0" resource="0" file="Source/PulseGUIStyle.h"/>
       <FILE id="AO3Kp0" name="PianoPulseEditor.cpp" compile="1" resource="0"
             file="Source/PianoPulseEditor.cpp"/>
       <FILE id="HxaMcv" name="Impulse.h" compile="0" resource="0" file="Source/Impulse.h"/>
@@ -66,10 +63,8 @@
     <XCODE_MAC targetFolder="Builds/MacOSX" smallIcon="jZvAHv" bigIcon="jZvAHv"
                extraLinkerFlags="-lcurl">
       <CONFIGURATIONS>
-        <CONFIGURATION isDebug="1" name="Debug" targetName="PianoPulse"
-                       headerPath="JUCE/modules/juce_audio_processors_headless/format_types/VST3_SDK"/>
-        <CONFIGURATION isDebug="0" name="Release" targetName="PianoPulse"
-                       headerPath="JUCE/modules/juce_audio_processors_headless/format_types/VST3_SDK"/>
+        <CONFIGURATION isDebug="1" name="Debug" targetName="PianoPulse"/>
+        <CONFIGURATION isDebug="0" name="Release" targetName="PianoPulse"/>
       </CONFIGURATIONS>
       <MODULEPATHS>
         <MODULEPATH id="juce_audio_basics" path="JUCE/modules" useGlobalPath="0"/>
