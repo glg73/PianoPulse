@@ -48,6 +48,13 @@ target_link_libraries(PianoPulse PRIVATE
     juce::juce_audio_utils
     juce::juce_dsp)
 
+if(UNIX AND NOT APPLE)
+    find_package(PkgConfig REQUIRED)
+    pkg_check_modules(PIANOPULSE_GTK REQUIRED gtk+-x11-3.0 webkit2gtk-4.1)
+    target_include_directories(PianoPulse PRIVATE ${PIANOPULSE_GTK_INCLUDE_DIRS})
+    target_link_libraries(PianoPulse PRIVATE ${PIANOPULSE_GTK_LIBRARIES})
+endif()
+
 add_executable(PianoPulseChecks EXCLUDE_FROM_ALL tests/PianoPulseChecks.cpp)
 target_include_directories(PianoPulseChecks PRIVATE Source "${CMAKE_CURRENT_BINARY_DIR}/PianoPulse_artefacts/JuceLibraryCode")
 target_link_libraries(PianoPulseChecks PRIVATE PianoPulse PianoPulseAssets juce::juce_audio_utils juce::juce_dsp)
