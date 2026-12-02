@@ -25,7 +25,7 @@ inline float smoothCoeffMs(double fs, double ms) {
 // one-pole lowpass coefficient given a cutoff in Hz
 inline float onePoleAlphaHz(double fs, double fc) {
     fc = std::max(1.0, fc);
-    const double a = std::exp(-2.0 * M_PI * fc / fs);
+    const double a = std::exp(-2.0 * 3.14159265358979323846 * fc / fs);
     return (float) a;
 }
 
