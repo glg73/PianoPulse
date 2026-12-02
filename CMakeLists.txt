@@ -50,7 +50,7 @@ target_link_libraries(PianoPulse PRIVATE
 
 if(UNIX AND NOT APPLE)
     find_package(PkgConfig REQUIRED)
-    pkg_check_modules(PIANOPULSE_GTK REQUIRED gtk+-x11-3.0 webkit2gtk-4.1)
+    pkg_check_modules(PIANOPULSE_GTK REQUIRED gtk+-x11-3.0 webkit2gtk-4.1 libcurl)
     target_include_directories(PianoPulse PRIVATE ${PIANOPULSE_GTK_INCLUDE_DIRS})
     target_link_libraries(PianoPulse PRIVATE ${PIANOPULSE_GTK_LIBRARIES})
 endif()
