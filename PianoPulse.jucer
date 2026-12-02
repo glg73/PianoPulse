@@ -18,8 +18,8 @@
                 file="Piano/Parlor Grand.wav"/>
           <FILE id="aKHsWb" name="Head Filter.wav" compile="0" resource="1" file="Piano/Head Filter.wav"/>
         </GROUP>
-        <FILE id="jZvAHv" name="PianoPulse_icon.png" compile="0" resource="1"
-              file="Grafiche/PianoPulse_icon.png"/>
+        <FILE id="jZvAHv" name="PianoPulse_Icon.png" compile="0" resource="1"
+              file="Grafiche/PianoPulse_Icon.png"/>
         <FILE id="s8ZNnm" name="PianoPulse_logo.png" compile="0" resource="1"
               file="Grafiche/PianoPulse_logo.png"/>
         <FILE id="mnrp01" name="Manrope-Variable.ttf" compile="0" resource="1"

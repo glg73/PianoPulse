@@ -7,7 +7,7 @@
 - Eight-voice physical string engine.
 - Supplied Concert Grand, Concert Upright and Parlor Grand excitation impulses.
 - Drag-and-drop WAV, AIFF or MP3 impulse loading, with adjustable impulse position and window.
-- Stereo, mono and mid-side output modes.
+- Adjustable stereo width, from mono to stereo.
 - Loop high-pass and low-pass filtering, decay, pitch reference and output level control.
 - Equal temperament, natural, Pythagorean, meantone, Zarlino, Werckmeister III and Bach 1722 tunings.
 - User preset save/load, including the selected impulse when it is available locally.
@@ -25,6 +25,7 @@ PianoPulse is built with JUCE 8.0.10 and CMake 3.22 or newer. The default CMake 
 ```sh
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DJUCE_ROOT=/path/to/JUCE
 cmake --build build --config Release
+cmake --build build --config Release --target PianoPulseChecks
 ctest --test-dir build --output-on-failure
 ```
 
