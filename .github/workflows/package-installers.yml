@@ -18,12 +18,23 @@ jobs:
         run: git clone --depth 1 --branch 8.0.10 https://github.com/juce-framework/JUCE.git "$RUNNER_TEMP/JUCE"
       - name: Build
         run: |
-          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DJUCE_ROOT="$RUNNER_TEMP/JUCE"
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES='arm64;x86_64' -DJUCE_ROOT="$RUNNER_TEMP/JUCE"
           cmake --build build --config Release --parallel 4
       - name: Build checks
         run: cmake --build build --config Release --target PianoPulseChecks --parallel 4
       - name: Run checks
         run: ctest --test-dir build -C Release --output-on-failure
+      - name: Package installer
+        run: |
+          PIANOPULSE_PAYLOAD_DIR="$PWD/build/PianoPulse_artefacts/Release" BuildScripts/build_macos_installer.sh "$PWD/Releases"
+          ditto -c -k --sequesterRsrc --keepParent 'Releases/PianoPulse Installer.app' 'Releases/PianoPulse-1.0.0-macOS-Installer.zip'
+          test -s 'Releases/PianoPulse-1.0.0-macOS-Installer.zip'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PianoPulse-1.0.0-macOS-Installer
+          path: Releases/PianoPulse-1.0.0-macOS-Installer.zip
+          if-no-files-found: error
+          compression-level: 0
 
   linux:
     runs-on: ubuntu-22.04
