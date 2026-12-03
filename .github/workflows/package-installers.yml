@@ -9,6 +9,22 @@ permissions:
   contents: read
 
 jobs:
+  macos:
+    runs-on: macos-14
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch JUCE 8.0.10
+        run: git clone --depth 1 --branch 8.0.10 https://github.com/juce-framework/JUCE.git "$RUNNER_TEMP/JUCE"
+      - name: Build
+        run: |
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DJUCE_ROOT="$RUNNER_TEMP/JUCE"
+          cmake --build build --config Release --parallel 4
+      - name: Build checks
+        run: cmake --build build --config Release --target PianoPulseChecks --parallel 4
+      - name: Run checks
+        run: ctest --test-dir build -C Release --output-on-failure
+
   linux:
     runs-on: ubuntu-22.04
     timeout-minutes: 45
