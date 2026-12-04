@@ -98,8 +98,13 @@ jobs:
       - name: Verify silent per-user install
         shell: pwsh
         run: |
-          & 'Releases/PianoPulse-1.0.0-Windows-Setup.exe' /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /LOG=install.log
-          if ($LASTEXITCODE -ne 0) { Get-Content install.log -Tail 80; exit $LASTEXITCODE }
+          $log = Join-Path $env:RUNNER_TEMP 'PianoPulse-install.log'
+          $installer = (Resolve-Path 'Releases/PianoPulse-1.0.0-Windows-Setup.exe').Path
+          & $installer /VERYSILENT /SUPPRESSMSGBOXES /NORESTART "/LOG=$log"
+          $installerExit = $LASTEXITCODE
+          Write-Host "Installer exit code: $installerExit"
+          if (Test-Path $log) { Get-Content $log -Tail 80 }
+          if ($installerExit -ne 0) { exit $installerExit }
           $app = Join-Path $env:LOCALAPPDATA 'Programs/PianoPulse/PianoPulse.exe'
           $vst3 = Join-Path $env:LOCALAPPDATA 'Programs/Common/VST3/PianoPulse.vst3/Contents/x86_64-win/PianoPulse.vst3'
           if (-not (Test-Path $app)) { throw "Standalone app is missing: $app" }
