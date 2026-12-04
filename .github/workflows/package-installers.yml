@@ -95,6 +95,15 @@ jobs:
           & 'C:\Program Files (x86)\Inno Setup 6\ISCC.exe' 'Installer\Windows\PianoPulse.iss'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           if (-not (Test-Path 'Releases/PianoPulse-1.0.0-Windows-Setup.exe')) { throw 'Installer is missing' }
+      - name: Verify silent per-user install
+        shell: pwsh
+        run: |
+          & 'Releases/PianoPulse-1.0.0-Windows-Setup.exe' /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /LOG=install.log
+          if ($LASTEXITCODE -ne 0) { Get-Content install.log -Tail 80; exit $LASTEXITCODE }
+          $app = Join-Path $env:LOCALAPPDATA 'Programs/PianoPulse/PianoPulse.exe'
+          $vst3 = Join-Path $env:LOCALAPPDATA 'Programs/Common/VST3/PianoPulse.vst3/Contents/x86_64-win/PianoPulse.vst3'
+          if (-not (Test-Path $app)) { throw "Standalone app is missing: $app" }
+          if (-not (Test-Path $vst3)) { throw "VST3 is missing: $vst3" }
       - uses: actions/upload-artifact@v4
         with:
           name: PianoPulse-1.0.0-Windows-Setup

@@ -20,7 +20,7 @@ AppId={{B796F5DF-D809-4A11-AEA3-4E1F74E1F180}
 AppName={#AppName}
 AppVersion={#AppVersion}
 AppPublisher={#AppPublisher}
-DefaultDirName={autopf}\PianoPulse
+DefaultDirName={localappdata}\Programs\PianoPulse
 DisableDirPage=yes
 DisableProgramGroupPage=yes
 LicenseFile={#SourceRoot}\LICENSE
@@ -30,10 +30,9 @@ Compression=lzma2/ultra64
 SolidCompression=yes
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
-; The default install must not relaunch from a network share with another token.
-; Users can still choose an all-users install with the standard system folders.
+; Never relaunch the installer with an elevated token: that relaunch can fail
+; with ShellExecuteEx 1203 when the setup is started from a network location.
 PrivilegesRequired=lowest
-PrivilegesRequiredOverridesAllowed=dialog
 UninstallDisplayName=PianoPulse
 
 [Types]
@@ -57,9 +56,6 @@ Source: "{#SourceRoot}\Grafiche\LICENSE-Manrope-OFL.txt"; DestDir: "{code:GetVST
 [Icons]
 Name: "{autoprograms}\PianoPulse"; Filename: "{code:GetStandaloneDir}\PianoPulse.exe"; WorkingDir: "{code:GetStandaloneDir}"; Components: standalone
 
-[Run]
-Filename: "{code:GetStandaloneDir}\PianoPulse.exe"; WorkingDir: "{code:GetStandaloneDir}"; Description: "Launch PianoPulse"; Flags: nowait postinstall skipifsilent; Components: standalone
-
 [Code]
 var
   StandaloneDirPage: TInputDirWizardPage;
@@ -72,14 +68,14 @@ begin
     'Choose where to install the standalone PianoPulse application, then click Next.',
     False, '');
   StandaloneDirPage.Add('Application folder:');
-  StandaloneDirPage.Values[0] := ExpandConstant('{autopf}\PianoPulse');
+  StandaloneDirPage.Values[0] := ExpandConstant('{localappdata}\Programs\PianoPulse');
 
   VST3DirPage := CreateInputDirPage(StandaloneDirPage.ID,
     'PianoPulse VST3 folder', 'Choose the PianoPulse VST3 folder',
     'Choose where to install PianoPulse.vst3, then click Next.',
     False, '');
   VST3DirPage.Add('VST3 folder:');
-  VST3DirPage.Values[0] := ExpandConstant('{autocf64}\VST3');
+  VST3DirPage.Values[0] := ExpandConstant('{localappdata}\Programs\Common\VST3');
 end;
 
 function GetStandaloneDir(Param: String): String;
