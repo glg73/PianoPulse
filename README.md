@@ -18,6 +18,12 @@
 - Windows standalone application and VST3
 - Linux standalone application and VST3
 
+## Platform compatibility
+
+Currently tested on macOS only. Compatibility with Windows and Linux has not been verified.
+
+Community testing, feedback and contributions are welcome.
+
 ## Build
 
 PianoPulse is built with JUCE 8.0.10 and CMake 3.22 or newer. The default CMake configuration downloads the pinned JUCE source when it is not already available. To use an existing JUCE checkout, set `JUCE_ROOT`.
