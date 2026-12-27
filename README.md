@@ -1,5 +1,7 @@
 # PianoPulse
 
+[Official website](https://gianluigiantonelli.eu/pianopulse.html) · [Downloads](https://gianluigiantonelli.eu/downloads.html) · [Support the project](https://gianluigiantonelli.eu/buymeacappuccino.html)
+
 **PianoPulse** is a physical-modelling piano instrument by Gianluigi Antonelli. It uses a Karplus–Strong string model driven by an impulse response, so an acoustic character can be selected from the supplied piano impulses or created from a compatible audio file.
 
 ## Instrument
