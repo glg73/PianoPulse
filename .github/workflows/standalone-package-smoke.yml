@@ -1,0 +1,121 @@
+name: Official standalone startup smoke test
+on:
+  push:
+    branches:
+      - diagnostics/standalone-startup-20270102
+    paths:
+      - .github/workflows/standalone-package-smoke.yml
+permissions:
+  contents: read
+jobs:
+  windows:
+    name: Windows 2022 - ${{ matrix.app }}
+    runs-on: windows-2022
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [PianoPulse, CineWind]
+    env:
+      APP: ${{ matrix.app }}
+    steps:
+      - name: Download and verify official Windows installer
+        shell: pwsh
+        run: |
+          $base = 'https://www.gianluigiantonelli.eu/downloads'
+          $package = "$env:APP-1.0.0-Windows.exe"
+          Invoke-WebRequest "$base/$package" -OutFile $package
+          Invoke-WebRequest "$base/$env:APP-1.0.0-SHA256SUMS.txt" -OutFile checksums.txt
+          $line = Get-Content checksums.txt | Where-Object { $_ -match [regex]::Escape($package) } | Select-Object -First 1
+          if (-not $line -or $line -notmatch '[a-fA-F0-9]{64}') { throw "No published checksum for $package" }
+          $expected = $Matches[0]
+          $actual = (Get-FileHash $package -Algorithm SHA256).Hash
+          Write-Host "SHA256: $actual"
+          if ($actual -ne $expected) { throw 'Checksum mismatch' }
+      - name: Install official package
+        shell: pwsh
+        run: |
+          $setup = Join-Path $PWD "$env:APP-1.0.0-Windows.exe"
+          $target = Join-Path $env:RUNNER_TEMP "$env:APP-installed"
+          $p = Start-Process -FilePath $setup -ArgumentList @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART',"/DIR=$target") -PassThru
+          if (-not $p.WaitForExit(90000)) { $p.Kill(); throw 'Installer timeout' }
+          if ($p.ExitCode -ne 0) { throw "Installer exit: $($p.ExitCode)" }
+          $roots = @($target, "$env:LOCALAPPDATA\Programs\$env:APP", "$env:ProgramFiles\$env:APP", "${env:ProgramFiles(x86)}\$env:APP")
+          $exe = $roots | Where-Object { Test-Path $_ } | ForEach-Object { Get-ChildItem -LiteralPath $_ -Recurse -File -Filter "$env:APP.exe" -ErrorAction SilentlyContinue } | Select-Object -First 1
+          if (-not $exe) { throw 'Standalone executable not found after installer; inspect package layout' }
+          Write-Host "Installed executable: $($exe.FullName)"
+          "EXE=$($exe.FullName)" | Out-File $env:GITHUB_ENV -Append
+      - name: Launch standalone and verify responsive GUI
+        shell: pwsh
+        run: |
+          $p = Start-Process -FilePath $env:EXE -WorkingDirectory (Split-Path $env:EXE) -PassThru
+          try {
+            $idle = $p.WaitForInputIdle(25000)
+            if (-not $idle) { throw 'GUI initialization timeout' }
+            Start-Sleep -Seconds 5
+            $p.Refresh()
+            if ($p.HasExited) { throw "Process exited: $($p.ExitCode)" }
+            if ($p.MainWindowHandle -eq 0 -or -not $p.Responding) { throw 'No responsive main window' }
+            Write-Host "Responsive main window: $($p.MainWindowTitle)"
+            if ($p.MainWindowTitle -notlike "*$env:APP*") { throw 'Unexpected window title' }
+            if (-not $p.CloseMainWindow() -or -not $p.WaitForExit(10000)) { throw 'Could not close normally' }
+            if ($p.ExitCode -ne 0) { throw "Exit code $($p.ExitCode)" }
+            Write-Host 'PASS: standalone opened and closed normally'
+          } finally {
+            if (-not $p.HasExited) { $p.Kill() }
+          }
+  linux:
+    name: Ubuntu 24.04 - ${{ matrix.app }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [PianoPulse, CineWind]
+    env:
+      APP: ${{ matrix.app }}
+    steps:
+      - name: Download and verify official Linux archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          base=https://www.gianluigiantonelli.eu/downloads
+          package="$APP-1.0.0-Linux.tar.gz"
+          curl -fL --retry 2 "$base/$package" -o "$package"
+          curl -fL --retry 2 "$base/$APP-1.0.0-SHA256SUMS.txt" -o checksums.txt
+          expected=$(grep -F "$package" checksums.txt | grep -Eo '[a-fA-F0-9]{64}' | head -1)
+          printf '%s  %s\n' "$expected" "$package" | sha256sum -c -
+          mkdir extracted
+          tar -xzf "$package" -C extracted
+          find extracted -maxdepth 4 -type f | head -100
+      - name: Install desktop runtime dependencies
+        run: sudo apt-get update -qq && sudo apt-get install -y xvfb xauth xdotool libasound2t64 libjack-jackd2-0 libgtk-3-0t64 libwebkit2gtk-4.1-0 libfreetype6 libfontconfig1
+      - name: Launch standalone under virtual display
+        shell: bash
+        run: |
+          set -euo pipefail
+          exe=$(find "$PWD/extracted" -type f -iname "$APP" -print -quit)
+          test -n "$exe"
+          test -x "$exe"
+          ldd "$exe" | tee dependencies.txt
+          if grep -F 'not found' dependencies.txt; then exit 1; fi
+          export EXE="$exe"
+          xvfb-run -a bash -euo pipefail -c '
+            cd "$(dirname "$EXE")"
+            "$EXE" >"$RUNNER_TEMP/standalone.log" 2>&1 &
+            pid=$!
+            trap "kill $pid 2>/dev/null || true; cat \"$RUNNER_TEMP/standalone.log\"" EXIT
+            window=""
+            for i in $(seq 1 25); do
+              kill -0 "$pid"
+              window=$(xdotool search --onlyvisible --pid "$pid" 2>/dev/null | head -1 || true)
+              if [ -z "$window" ]; then window=$(xdotool search --onlyvisible --name "$APP" 2>/dev/null | head -1 || true); fi
+              if [ -n "$window" ]; then break; fi
+              sleep 1
+            done
+            test -n "$window"
+            sleep 5
+            kill -0 "$pid"
+            xdotool getwindowname "$window"
+            echo "PASS: standalone process remained alive and a visible window appeared"
+          '
