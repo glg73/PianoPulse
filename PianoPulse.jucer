@@ -2,7 +2,7 @@
 
 <JUCERPROJECT id="zKVGJR" name="PianoPulse" projectType="audioplug" useAppConfig="0"
               addUsingNamespaceToJuceHeader="0" jucerFormatVersion="1" companyName="GianluigiAntonelli"
-              cppLanguageStandard="17" version="1.0.0" pluginFormats="buildAU,buildStandalone,buildVST3"
+              cppLanguageStandard="17" version="1.0.1" pluginFormats="buildAU,buildStandalone,buildVST3"
               pluginCharacteristicsValue="pluginIsSynth,pluginWantsMidiIn"
               pluginAUExportPrefix="PianoPulseAU" pluginCode="PiPu" pluginManufacturerCode="GLG1"
               companyWebsite="www.GianluigiAntonelli.com">
@@ -58,7 +58,7 @@
             file="Source/PianoPulsePresets.cpp"/>
     </GROUP>
   </MAINGROUP>
-  <JUCEOPTIONS JUCE_STRICT_REFCOUNTEDPOINTER="1" JUCE_VST3_CAN_REPLACE_VST2="0"/>
+  <JUCEOPTIONS JUCE_STRICT_REFCOUNTEDPOINTER="1" JUCE_VST3_CAN_REPLACE_VST2="0" JUCE_WEB_BROWSER="0"/>
   <EXPORTFORMATS>
     <XCODE_MAC targetFolder="Builds/MacOSX" smallIcon="jZvAHv" bigIcon="jZvAHv"
                extraLinkerFlags="-lcurl">

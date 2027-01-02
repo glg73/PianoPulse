@@ -137,19 +137,6 @@ apvts(*this, nullptr, "Parameters", createParameterLayout()) // Inizializzazione
     #endif
     , impulse()
 {
-#if JucePlugin_Build_Standalone
-    static juce::Typeface* standaloneTypeface = nullptr;
-    if (standaloneTypeface == nullptr)
-    {
-        if (auto tf = juce::Typeface::createSystemTypefaceFor(BinaryData::ManropeVariable_ttf,
-                                                              BinaryData::ManropeVariable_ttfSize))
-        {
-            standaloneTypeface = tf.get();
-            standaloneTypeface->incReferenceCount(); // Keep alive for process lifetime to avoid shutdown order crashes.
-            juce::LookAndFeel::getDefaultLookAndFeel().setDefaultSansSerifTypeface(tf);
-        }
-    }
-#endif
     formatManager.registerBasicFormats();
     directoryScannerBackgroundThread.startThread(juce::Thread::Priority::normal);
 
@@ -168,6 +155,13 @@ PianoPulseAudioProcessor::~PianoPulseAudioProcessor()
 {
     if (wrapperType == wrapperType_Standalone)
         saveStateToDisk();
+    transportSourceCreator.cancelPending();
+    transportSourceCreator.stopThread(5000);
+    transportSource.stop();
+    transportSource.setSource(nullptr);
+    activeSource = nullptr;
+    pool.stopTimer();
+    directoryScannerBackgroundThread.stopThread(5000);
 }
 
 //=====================================================

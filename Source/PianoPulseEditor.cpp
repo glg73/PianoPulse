@@ -55,7 +55,7 @@ static pulseui::Theme makePianoPulseTheme()
                                                        BinaryData::cappuccino_pngSize);
     productTheme.steam = juce::ImageCache::getFromMemory(BinaryData::cappuccino2_png,
                                                          BinaryData::cappuccino2_pngSize);
-    productTheme.versionText = "VER. 1.0";
+    productTheme.versionText = "VER. 1.0.1";
     return productTheme;
 }
 
@@ -240,6 +240,8 @@ PianoPulseAudioProcessorEditor::Metrics PianoPulseAudioProcessorEditor::m() cons
 
 DemoThumbnailComp::~DemoThumbnailComp()
 {
+    stopTimer();
+    onCursorChanged = {};
     scrollbar.removeListener (this);
     thumbnail.removeChangeListener (this);
 }
@@ -493,6 +495,7 @@ squareLookAndFeel (theme, fonts),
 audioProcessor (p)
 
 {
+    squareLookAndFeel.setDefaultSansSerifTypeface(theme.manropeTypeface);
     setLookAndFeel(&squareLookAndFeel);
     PianoPulsePresetManager::ensurePresetsDirectory();
 
@@ -890,7 +893,13 @@ PianoPulseAudioProcessorEditor::~PianoPulseAudioProcessorEditor()
 {
 //    audioProcessor.transportSource.removeChangeListener(this);
 //    transportSource  .setSource (nullptr); //TODO: figure out where this should go.
-    thumbnail->removeChangeListener (this);
+    stopTimer();
+    if (thumbnail != nullptr)
+    {
+        thumbnail->onCursorChanged = {};
+        thumbnail->removeChangeListener (this);
+    }
+    zoomSlider.onValueChange = {};
     zoomSlider.setLookAndFeel(nullptr);
     tuningBox.setLookAndFeel(nullptr);
     irTypeBox.setLookAndFeel(nullptr);

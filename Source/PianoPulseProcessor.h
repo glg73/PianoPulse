@@ -206,7 +206,7 @@ struct AudioFormatReaderSourceCreator : juce::Thread
 
     ~AudioFormatReaderSourceCreator()
     {
-        stopThread(500);
+        stopThread(5000);
     }
 
     void run() override
@@ -217,7 +217,7 @@ struct AudioFormatReaderSourceCreator : juce::Thread
             if( urlNeedsProcessingFlag.compareAndSetBool(false, true) )
             {
                 Request request;
-                while( urlFifo.getNumAvailableForReading() > 0 )
+                while( !threadShouldExit() && urlFifo.getNumAvailableForReading() > 0 )
                 {
                     if( urlFifo.pull(request) )
                     {

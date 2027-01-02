@@ -21,7 +21,7 @@ struct Theme final
     juce::Colour primary { 0xff8a3b4a };   // COLOR1, CineWind reference.
     juce::Colour secondary { 0xffd8d2cb }; // COLOR2, CineWind reference.
     juce::String productName;
-    juce::String versionText { "VER. 1.0" };
+    juce::String versionText { "VER. 1.0.1" };
     juce::String donationText { "click here and buy me a cappuccino! :)" };
     juce::String donationUrl { "https://www.paypal.com/ncp/payment/6MXKL776A3N6U" };
     juce::String websiteText { "gianluigiantonelli.eu" };

@@ -22,7 +22,9 @@
 
 ## Platform compatibility
 
-Currently tested on macOS only. Compatibility with Windows and Linux has not been verified.
+PianoPulse 1.0.1 has passed automated build and runtime tests on Windows Server 2022 (x64), Ubuntu 24.04 (x64) and macOS 15 (Apple Silicon). Tests include standalone startup and graceful shutdown, audio and state regression checks, VST3 validation with pluginval at strictness level 5, and Audio Unit validation with auval on macOS.
+
+Windows 10 LTSB 2016 compatibility has not yet been confirmed. Intel Mac and other operating system versions are not covered by this test matrix. See [community compatibility testing (#1)](https://github.com/glg73/PianoPulse/issues/1).
 
 Community testing, feedback and contributions are welcome.
 
@@ -49,7 +51,7 @@ Generated projects and build products are intentionally not versioned.
 
 ## Releases and downloads
 
-This repository is the source and development record for PianoPulse 1.0.0. Official precompiled packages, when issued, are published through [gianluigiantonelli.eu](https://gianluigiantonelli.eu). See [`docs/DISTRIBUTION.md`](docs/DISTRIBUTION.md).
+This repository is the source and development record for PianoPulse. Official precompiled packages, when issued, are published through [gianluigiantonelli.eu](https://gianluigiantonelli.eu). See [`docs/DISTRIBUTION.md`](docs/DISTRIBUTION.md).
 
 ## Contributing
 
